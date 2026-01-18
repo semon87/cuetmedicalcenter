@@ -1,13 +1,13 @@
 "use client";
 import Image from "next/image";
-import Banner from "./Components/Home/Banner";
-import Solution from "./Components/Home/Solution";
+import Banner from "../Components/Home/Banner";
+import Solution from "../Components/Home/Solution";
 
-import StatsCard from "./Components/Home/StatsCard";
-import AboutUs from "./Components/Home/AboutUs";
-import Services from "./Components/Home/Services";
-import Doctor from "./Components/Home/Doctor";
-import Footer from "./Components/Home/Footer";
+import StatsCard from "../Components/Home/StatsCard";
+import AboutUs from "../Components/Home/AboutUs";
+import Services from "../Components/Home/Services";
+import Doctor from "../Components/Home/Doctor";
+import Footer from "../Components/Home/Footer";
 import AOS from 'aos';
 import 'aos/dist/aos.css';
 import { use, useEffect } from "react";

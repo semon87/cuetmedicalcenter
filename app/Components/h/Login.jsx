@@ -1,7 +1,8 @@
 "use client";
-import React, { useState, useEffect } from 'react';
-import { Button } from '@/components/ui/button';
-import Link from 'next/link';
+import React, { useState, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import axios from "axios";
 
 const Login = () => {
   // Email animation states
@@ -9,12 +10,18 @@ const Login = () => {
   const [emailDisplayedText, setEmailDisplayedText] = useState("");
   const [emailIndex, setEmailIndex] = useState(0);
   const [emailAnimationActive, setEmailAnimationActive] = useState(true);
-  
+
   // Password animation states
   const passwordPlaceholder = "Enter your password";
   const [passwordDisplayedText, setPasswordDisplayedText] = useState("");
   const [passwordIndex, setPasswordIndex] = useState(0);
   const [passwordAnimationActive, setPasswordAnimationActive] = useState(true);
+
+  // State for form data and loading/error
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   // Email animation effect
   useEffect(() => {
@@ -22,7 +29,9 @@ const Login = () => {
 
     const typeEmail = () => {
       if (emailIndex < emailPlaceholder.length) {
-        setEmailDisplayedText((prev) => prev + emailPlaceholder.charAt(emailIndex));
+        setEmailDisplayedText(
+          (prev) => prev + emailPlaceholder.charAt(emailIndex)
+        );
         setEmailIndex(emailIndex + 1);
       } else {
         setTimeout(() => {
@@ -42,7 +51,9 @@ const Login = () => {
 
     const typePassword = () => {
       if (passwordIndex < passwordPlaceholder.length) {
-        setPasswordDisplayedText((prev) => prev + passwordPlaceholder.charAt(passwordIndex));
+        setPasswordDisplayedText(
+          (prev) => prev + passwordPlaceholder.charAt(passwordIndex)
+        );
         setPasswordIndex(passwordIndex + 1);
       } else {
         setTimeout(() => {
@@ -67,6 +78,42 @@ const Login = () => {
     setPasswordDisplayedText("");
   };
 
+  // Handle form submission
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+
+    try {
+      // Make the API call to the backend for login
+      const response = await axios.post(
+        "http://localhost:8080/api/auth/signin/patient",
+        {
+          email,
+          password,
+        },
+        {
+          withCredentials: true,
+        }
+      );
+
+      // Handle the response (e.g., store the token in localStorage or cookies)
+      const { token } = response.data;
+      console.log("Login successful, token:", token);
+
+      // Optionally store the token
+      localStorage.setItem("token", token);
+
+      // Redirect the user to the protected page or home page
+      window.location.href = "/patient-dash"; // Change this URL to your desired location
+    } catch (err) {
+      setError("Invalid credentials or something went wrong");
+      console.error("Login failed:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#F8F7F3]">
       <div className="container mx-auto p-6 lg:px-8">
@@ -75,8 +122,10 @@ const Login = () => {
           <div className="bg-white border border-slate-300 rounded-2xl p-8 shadow-lg w-full max-w-md mx-auto">
             <div className="space-y-6">
               <div>
-                <div className='grid grid-cols-2 items-center'>
-                  <h1 className="text-3xl font-semibold text-slate-900">Log In</h1>
+                <div className="grid grid-cols-2 items-center">
+                  <h1 className="text-3xl font-semibold text-slate-900">
+                    Log In
+                  </h1>
                 </div>
                 <p className="text-slate-600 mt-4">
                   Log in to your account and explore CUET Medical Center.
@@ -93,6 +142,8 @@ const Login = () => {
                     type="email"
                     name="email"
                     required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                     onFocus={handleEmailFocus}
                     className="w-full border border-slate-300 rounded-lg py-3 px-4 text-sm text-slate-900 outline-blue-600 placeholder-transparent"
                     placeholder=" "
@@ -100,8 +151,9 @@ const Login = () => {
                   {/* Animated placeholder */}
                   <span
                     className="absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400 text-sm pointer-events-none transition-opacity duration-500"
-                    style={{ 
-                      opacity: emailAnimationActive && emailDisplayedText ? 1 : 0 
+                    style={{
+                      opacity:
+                        emailAnimationActive && emailDisplayedText ? 1 : 0,
                     }}
                   >
                     {emailDisplayedText}
@@ -119,6 +171,8 @@ const Login = () => {
                     type="password"
                     name="password"
                     required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
                     onFocus={handlePasswordFocus}
                     className="w-full border border-slate-300 rounded-lg py-3 px-4 text-sm text-slate-900 outline-blue-600 placeholder-transparent"
                     placeholder=" "
@@ -126,8 +180,11 @@ const Login = () => {
                   {/* Animated placeholder */}
                   <span
                     className="absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400 text-sm pointer-events-none transition-opacity duration-500"
-                    style={{ 
-                      opacity: passwordAnimationActive && passwordDisplayedText ? 1 : 0 
+                    style={{
+                      opacity:
+                        passwordAnimationActive && passwordDisplayedText
+                          ? 1
+                          : 0,
                     }}
                   >
                     {passwordDisplayedText}
@@ -135,39 +192,18 @@ const Login = () => {
                 </div>
               </div>
 
-              {/* Remember Me & Forgot Password */}
-              <div className="flex items-center justify-between">
-                <div className="flex items-center">
-                  <input
-                    id="remember-me"
-                    name="remember-me"
-                    type="checkbox"
-                    className="h-4 w-4 text-blue-600 border-slate-300 rounded"
-                  />
-                  <label
-                    htmlFor="remember-me"
-                    className="ml-2 text-sm text-slate-900"
-                  >
-                    Remember me
-                  </label>
-                </div>
-                <div>
-                  <a
-                    href="#"
-                    className="text-sm text-blue-600 hover:underline"
-                  >
-                    Forgot password?
-                  </a>
-                </div>
-              </div>
+              {/* Error message */}
+              {error && <p className="text-red-600 text-sm mt-2">{error}</p>}
 
               {/* Submit Button */}
               <div className="pt-4">
                 <Button
                   variant="default"
                   className="w-full py-3 text-[15px] font-medium tracking-wide shadow-lg hover:bg-blue-700 transition-colors"
+                  onClick={handleSubmit}
+                  disabled={loading}
                 >
-                  Log In
+                  {loading ? "Logging in..." : "Log In"}
                 </Button>
               </div>
 

@@ -49,7 +49,10 @@ function Footer() {
     <p>
       Md. Ashraful Islam Semon
       <br />
-      Undergard in CSE
+      Suvra Chandra Das
+      <br />
+      Ifrit Yeamin
+  
     </p>
   </aside>
   <nav className="md:place-self-center md:justify-self-end">

@@ -23,6 +23,7 @@ import 'swiper/css/navigation';
 
 // import required modules
 import { Autoplay, Pagination, Navigation } from 'swiper/modules';
+import Link from "next/link";
 
 
 
@@ -61,7 +62,8 @@ function Banner() {
           </p>
           <div className="flex gap-5">
             <Button size="lg" className="bg-blue-800 text-white hover:bg-blue-700 shadow-xl">
-              Book An Appointment{" "}
+              <Link href="/login" >Book An Appointment{" "}</Link>
+              
             </Button>
             <Button size="lg" variant="secondary">
               Experience Medical Centre <MoveUpRight size={24} />{" "}

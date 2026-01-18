@@ -12,17 +12,36 @@ import {
 } from "@/components/ui/card";
 
 const StatsCard = () => {
-  const stats = [
-    { label: "Patients", value: 1200 },
-    { label: "Doctors", value: 10 },
-    { label: "Beds", value: 5 },
-    { label: "Medicines", value: 2500 },
-  ];
+  const [stats, setStats] = useState([
+    { label: "Patients", value: 0 },
+    { label: "Doctors", value: 0 },
+    { label: "Beds", value: 0 },
+    { label: "Medicines", value: 0 },
+  ]);
 
   const cardRef = useRef(null);
   const [startCounting, setStartCounting] = useState(false);
 
   useEffect(() => {
+    // Fetch stats from API
+    const fetchStats = async () => {
+        try {
+            const response = await fetch('http://localhost:8080/api/public/stats');
+            const data = await response.json();
+            if (data.success) {
+                setStats([
+                    { label: "Patients", value: data.stats.patients },
+                    { label: "Doctors", value: data.stats.doctors },
+                    { label: "Beds", value: data.stats.beds },
+                    { label: "Medicines", value: data.stats.medicines }, // Placeholder for now
+                ]);
+            }
+        } catch (error) {
+            console.error("Failed to fetch stats:", error);
+        }
+    };
+    fetchStats();
+
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting) {

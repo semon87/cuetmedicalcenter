@@ -1,15 +1,59 @@
 "use client";
-import React, { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { User, Mail, Lock, Briefcase, GraduationCap, Image as ImageIcon } from 'lucide-react';
-import Link from 'next/link';
+import React, { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import {
+  User,
+  Mail,
+  Lock,
+  Briefcase,
+  GraduationCap,
+  Image as ImageIcon,
+} from "lucide-react";
+import Link from "next/link";
+import axios from "axios";
 
 const SignupDoc = () => {
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [gender, setGender] = useState("");
+  const [speciality, setSpeciality] = useState("");
+  const [qualification, setQualification] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [photo, setPhoto] = useState(null);
 
   const handlePhotoChange = (e) => {
     setPhoto(e.target.files[0]);
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    const formData = new FormData();
+    formData.append("firstName", firstName);
+    formData.append("lastName", lastName);
+    formData.append("gender", gender);
+    formData.append("speciality", speciality);
+    formData.append("qualification", qualification);
+    formData.append("email", email);
+    formData.append("password", password);
+    formData.append("photo", photo);
+
+    try {
+      const response = await axios.post(
+        "http://localhost:8080/api/auth/signup/doctor",
+        formData,
+        { headers: { "Content-Type": "multipart/form-data" } }
+      );
+
+      if (response.data.success) {
+        alert("Doctor registered successfully");
+        // Optionally, redirect to login page or home
+      }
+    } catch (error) {
+      alert(error.response?.data?.message || "An error occurred");
+    }
   };
 
   return (
@@ -20,7 +64,9 @@ const SignupDoc = () => {
           <div className="bg-white border border-slate-300 rounded-2xl p-8 shadow-lg w-full max-w-md mx-auto">
             <div className="space-y-6">
               <div>
-                <h1 className="text-3xl font-semibold text-slate-900">Doctor Sign Up</h1>
+                <h1 className="text-3xl font-semibold text-slate-900">
+                  Doctor Sign Up
+                </h1>
                 <p className="text-slate-600 mt-4">
                   Create your account to join CUET Medical Center as a doctor.
                 </p>
@@ -38,6 +84,8 @@ const SignupDoc = () => {
                     name="firstName"
                     required
                     placeholder="Enter your first name"
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
                     className="w-full border border-slate-300 rounded-lg py-3 pl-10 pr-4 text-sm text-slate-900 outline-blue-600 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
                   />
                 </div>
@@ -55,43 +103,30 @@ const SignupDoc = () => {
                     name="lastName"
                     required
                     placeholder="Enter your last name"
+                    value={lastName}
+                    onChange={(e) => setLastName(e.target.value)}
                     className="w-full border border-slate-300 rounded-lg py-3 pl-10 pr-4 text-sm text-slate-900 outline-blue-600 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
                   />
                 </div>
               </div>
 
-              {/* Email */}
+              {/* Gender */}
               <div>
                 <Label className="block text-sm font-medium text-slate-900 mb-2">
-                  Email
+                  Gender
                 </Label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-3.5 h-5 w-5 text-slate-400" />
-                  <input
-                    type="email"
-                    name="email"
-                    required
-                    placeholder="Enter your email"
-                    className="w-full border border-slate-300 rounded-lg py-3 pl-10 pr-4 text-sm text-slate-900 outline-blue-600 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                  />
-                </div>
-              </div>
-
-              {/* Password */}
-              <div>
-                <Label className="block text-sm font-medium text-slate-900 mb-2">
-                  Password
-                </Label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-3.5 h-5 w-5 text-slate-400" />
-                  <input
-                    type="password"
-                    name="password"
-                    required
-                    placeholder="Enter your password"
-                    className="w-full border border-slate-300 rounded-lg py-3 pl-10 pr-4 text-sm text-slate-900 outline-blue-600 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                  />
-                </div>
+                <select
+                  name="gender"
+                  value={gender}
+                  onChange={(e) => setGender(e.target.value)}
+                  required
+                  className="w-full border border-slate-300 rounded-lg py-3 pl-10 pr-4 text-sm text-slate-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                >
+                  <option value="">Select Gender</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
               </div>
 
               {/* Speciality */}
@@ -106,6 +141,8 @@ const SignupDoc = () => {
                     name="speciality"
                     required
                     placeholder="Enter your speciality"
+                    value={speciality}
+                    onChange={(e) => setSpeciality(e.target.value)}
                     className="w-full border border-slate-300 rounded-lg py-3 pl-10 pr-4 text-sm text-slate-900 outline-blue-600 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
                   />
                 </div>
@@ -123,28 +160,52 @@ const SignupDoc = () => {
                     name="qualification"
                     required
                     placeholder="Enter your qualification"
+                    value={qualification}
+                    onChange={(e) => setQualification(e.target.value)}
                     className="w-full border border-slate-300 rounded-lg py-3 pl-10 pr-4 text-sm text-slate-900 outline-blue-600 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
                   />
                 </div>
               </div>
 
-              {/* Photo Upload */}
+              {/* Email */}
               <div>
                 <Label className="block text-sm font-medium text-slate-900 mb-2">
-                  Upload Photo
+                  Email
                 </Label>
                 <div className="relative">
-                  <ImageIcon className="absolute left-3 top-3.5 h-5 w-5 text-slate-400" />
+                  <Mail className="absolute left-3 top-3.5 h-5 w-5 text-slate-400" />
                   <input
-                    type="file"
-                    name="photo"
-                    accept="image/*"
-                    onChange={handlePhotoChange}
+                    type="email"
+                    name="email"
                     required
-                    className="w-full border border-slate-300 rounded-lg py-3 pl-10 pr-4 text-sm text-slate-900 file:bg-blue-600 file:text-white file:py-2 file:px-4 file:rounded-lg file:cursor-pointer outline-blue-600 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                    placeholder="Enter your email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full border border-slate-300 rounded-lg py-3 pl-10 pr-4 text-sm text-slate-900 outline-blue-600 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
                   />
                 </div>
               </div>
+
+              {/* Password */}
+              <div>
+                <Label className="block text-sm font-medium text-slate-900 mb-2">
+                  Password
+                </Label>
+                <div className="relative">
+                  <Lock className="absolute left-3 top-3.5 h-5 w-5 text-slate-400" />
+                  <input
+                    type="password"
+                    name="password"
+                    required
+                    placeholder="Enter your password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full border border-slate-300 rounded-lg py-3 pl-10 pr-4 text-sm text-slate-900 outline-blue-600 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                  />
+                </div>
+              </div>
+
+            
 
               {/* Terms and Conditions */}
               <div className="flex items-center">
@@ -155,10 +216,7 @@ const SignupDoc = () => {
                   required
                   className="h-4 w-4 text-blue-600 border-slate-300 rounded focus:ring-blue-500"
                 />
-                <label
-                  htmlFor="terms"
-                  className="ml-2 text-sm text-slate-900"
-                >
+                <label htmlFor="terms" className="ml-2 text-sm text-slate-900">
                   I agree to the{" "}
                   <a href="#" className="text-blue-600 hover:underline">
                     Terms and Conditions
@@ -171,6 +229,7 @@ const SignupDoc = () => {
                 <Button
                   variant="default"
                   className="w-full py-3 text-[15px] font-medium tracking-wide shadow-lg hover:bg-blue-700 transition-colors"
+                  onClick={handleSubmit}
                 >
                   Sign Up
                 </Button>
@@ -196,7 +255,8 @@ const SignupDoc = () => {
                 Join as a <span className="text-blue-600">Doctor</span>
               </h2>
               <p className="text-lg text-slate-600">
-                Serve patients with quality healthcare services and manage appointments easily.
+                Serve patients with quality healthcare services and manage
+                appointments easily.
               </p>
             </div>
             <img
